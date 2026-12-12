@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 public class Tablero {
-    private static final List<String> SIMBOLOS_DISPONIBLES = List.of("★", "◆", "●", "▲", "■", "♥", "♣", "♠", "☀", "☾", "✿", "♪");
+    // private static final List<String> SIMBOLOS_DISPONIBLES = List.of("★", "◆", "●", "▲", "■", "♥", "♣", "♠", "☀", "☾", "✿", "♪");
+    private static final List<String> SIMBOLOS_DISPONIBLES = List.of("arbol", "avion", "balon", "baloncesto", "carro", "cohete", "copo", "cubo", "estrella", "herramienta", "planta", "rayo");
     private final Nivel nivel;
     private final List<Bloque> bloques = new ArrayList<>();
 

@@ -18,15 +18,25 @@ import modelo.Partida;
 import modelo.ResultadoJugada;
 import persistencia.PartidaException;
 import persistencia.RepositorioPartida;
+// Imports para los iconos de los bloques
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class ControladorJuego {
     private static final String NOMBRE_ARCHIVO = "partida.dat";
     private static final double PAUSA_SEGUNDOS = 1.0;
-    private static final double TAMANO_BLOQUE = 80;
+    private static final double TAMANO_BLOQUE = 100;
     private static final String BASE = "-fx-font-size: 26px; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1.5;";
     private static final String ESTILO_OCULTO    = BASE + "-fx-background-color: #f3eef3; -fx-border-color: #d9cfd9; -fx-text-fill: #6b6270;";
     private static final String ESTILO_VOLTEADO  = BASE + "-fx-background-color: #fbe4ec; -fx-border-color: #a01d48; -fx-text-fill: #a01d48;";
     private static final String ESTILO_EMPAREJADO = BASE + "-fx-background-color: #e1f2ea; -fx-border-color: #7bbf9d; -fx-text-fill: #222222;";
+
+    private static final String CARPETA_IMAGENES = "src/recursos/imagenes/";
+    private static final double TAMANO_IMAGEN = 56;
+    private final Map<String, Image> imagenes = new HashMap<>();
 
     private Partida partida;
     private RepositorioPartida repositorio;
@@ -129,15 +139,16 @@ public class ControladorJuego {
             Button boton = botones.get(i);
             switch (bloque.getEstado()) {
                 case OCULTO -> {
+                    boton.setGraphic(null);
                     boton.setText("?");
                     boton.setStyle(ESTILO_OCULTO);
                 }
                 case VOLTEADO -> {
-                    boton.setText(bloque.getSimbolo());
+                    mostrarSimbolo(boton, bloque.getSimbolo());
                     boton.setStyle(ESTILO_VOLTEADO);
                 }
                 case EMPAREJADO -> {
-                    boton.setText(bloque.getSimbolo());
+                    mostrarSimbolo(boton, bloque.getSimbolo());
                     boton.setStyle(ESTILO_EMPAREJADO);
                 }
             }
@@ -180,5 +191,39 @@ public class ControladorJuego {
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje + "\nPuedes iniciar una nueva partida.");
         alerta.showAndWait();
+    }
+
+    // Busca la imagen del simbolo; la carga una sola vez y la guarda para reutilizarla
+    private Image obtenerImagen(String simbolo) {
+        if (!imagenes.containsKey(simbolo)) {
+            File archivo = new File(CARPETA_IMAGENES + simbolo + ".png");
+            Image imagen = null;
+            if (archivo.exists()) {
+                imagen = new Image(archivo.toURI().toString(), 128, 128, true, true);
+                if (imagen.isError()) {
+                    imagen = null;
+                }
+            } else {
+                System.err.println("Falta la imagen: " + archivo.getPath());
+            }
+            imagenes.put(simbolo, imagen);
+        }
+        return imagenes.get(simbolo);
+    }
+
+    //coloca la imagen en el boton y si no existe va a muestrar el nombre como texto
+    private void mostrarSimbolo(Button boton, String simbolo) {
+        Image imagen = obtenerImagen(simbolo);
+        if (imagen == null) {
+            boton.setGraphic(null);
+            boton.setText(simbolo);
+            return;
+        }
+        ImageView vista = new ImageView(imagen);
+        vista.setFitWidth(TAMANO_IMAGEN);
+        vista.setFitHeight(TAMANO_IMAGEN);
+        vista.setPreserveRatio(true);
+        boton.setText("");
+        boton.setGraphic(vista);
     }
 }
