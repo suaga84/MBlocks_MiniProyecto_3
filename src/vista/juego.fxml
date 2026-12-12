@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" alignment="TOP_CENTER" prefWidth="620" prefHeight="520" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controlador.ControladorJuego">
+   <padding>
+      <Insets top="16" right="16" bottom="16" left="16"/>
+   </padding>
+
+   <Label text="Bloques de Memoria" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+
+   <HBox spacing="10" alignment="CENTER">
+      <Label text="Nivel"/>
+      <ComboBox fx:id="cmbNivel"/>
+      <Button fx:id="btnNueva" text="Nueva partida" onAction="#onNuevaPartida" style="-fx-background-color: #a01d48; -fx-text-fill: white;"/>
+      <Button fx:id="btnGuardar" text="Guardar partida" onAction="#onGuardarPartida"/>
+      <Button fx:id="btnContinuar" text="Continuar partida" onAction="#onContinuarPartida"/>
+   </HBox>
+
+   <HBox spacing="24" alignment="CENTER" style="-fx-background-color: #f5f0f5; -fx-padding: 8; -fx-background-radius: 6;">
+      <Label fx:id="lblNivel" text="Nivel actual "/>
+      <Label fx:id="lblIntentos" text="Intentos 0"/>
+      <Label fx:id="lblParejas" text="Parejas 0 de 0"/>
+   </HBox>
+
+   <Label fx:id="lblMensaje" text="Selecciona un bloque."/>
+
+   <GridPane fx:id="gridTablero" alignment="CENTER" hgap="8" vgap="8"/>
+</VBox>
