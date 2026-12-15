@@ -9,7 +9,17 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundImage;
+import javafx.scene.layout.BackgroundPosition;
+import javafx.scene.layout.BackgroundRepeat;
+import javafx.scene.layout.BackgroundSize;
+
 import javafx.scene.layout.GridPane;
+
+import javafx.scene.layout.VBox;
+
 import javafx.util.Duration;
 import modelo.Bloque;
 import modelo.EstadoPartida;
@@ -20,6 +30,7 @@ import persistencia.PartidaException;
 import persistencia.RepositorioPartida;
 // Imports para los iconos de los bloques
 import java.io.File;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.scene.image.Image;
@@ -35,13 +46,16 @@ public class ControladorJuego {
     private static final String ESTILO_EMPAREJADO = BASE + "-fx-background-color: #e1f2ea; -fx-border-color: #7bbf9d; -fx-text-fill: #222222;";
 
     private static final String CARPETA_IMAGENES = "src/recursos/imagenes/";
+    private static final String CARPETA_FONDOS = "src/recursos/fondos/";
     private static final double TAMANO_IMAGEN = 56;
     private final Map<String, Image> imagenes = new HashMap<>();
+    private final Map<Nivel, Image> fondos = new HashMap<>();
 
     private Partida partida;
     private RepositorioPartida repositorio;
     private final List<Button> botones = new ArrayList<>();
 
+    @FXML private VBox raiz;
     @FXML private ComboBox<Nivel> cmbNivel;
     @FXML private GridPane gridTablero;
     @FXML private Label lblNivel;
@@ -56,6 +70,12 @@ public class ControladorJuego {
     public void initialize() {
         repositorio = new RepositorioPartida(Path.of(NOMBRE_ARCHIVO));
         cmbNivel.getItems().setAll(Nivel.values());
+        // El fondo cambia apenas se elige un nivel
+        cmbNivel.valueProperty().addListener((obs, anterior, nuevo) -> {
+            if (nuevo != null) {
+                cambiarFondo(nuevo);
+            }
+        });
         cmbNivel.setValue(Nivel.FACIL);
         iniciarPartidaNueva(Nivel.FACIL);
     }
@@ -84,6 +104,7 @@ public class ControladorJuego {
             EstadoPartida estado = repositorio.cargar();
             partida = new Partida(estado);
             cmbNivel.setValue(partida.getNivel());
+            cambiarFondo(partida.getNivel());
             construirTablero();
             actualizarVista();
             lblMensaje.setText("Partida recuperada. Selecciona un bloque.");
@@ -112,9 +133,42 @@ public class ControladorJuego {
 
     private void iniciarPartidaNueva(Nivel nivel) {
         partida = new Partida(nivel);
+        cambiarFondo(nivel);
         construirTablero();
         actualizarVista();
         lblMensaje.setText("Selecciona un bloque.");
+    }
+
+     // Coloca como fondo del juego la imagen del nivel elegido
+    private void cambiarFondo(Nivel nivel) {
+        Image imagen = fondos.get(nivel);
+        if (imagen == null) {
+            URL url = ControladorJuego.class.getResource("/recursos/fondos/" + nivel.getFondo() + ".jpg");
+            if (url == null) {
+                File archivo = new File(CARPETA_FONDOS + nivel.getFondo() + ".jpg");
+                if (archivo.exists()) {
+                    try {
+                        url = archivo.toURI().toURL();
+                    } catch (Exception e) {
+                        url = null;
+                    }
+                }
+            }
+            if (url == null) {
+                System.err.println("Falta el fondo: " + nivel.getFondo());
+                return;
+            }
+            imagen = new Image(url.toExternalForm());
+            if (imagen.isError()) {
+                return;
+            }
+            fondos.put(nivel, imagen);
+        }
+        // La imagen cubre toda la ventana manteniendo su proporcion
+        BackgroundSize tamano = new BackgroundSize(1, 1, true, true, false, true);
+        raiz.setBackground(new Background(new BackgroundImage(imagen,
+                BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER, tamano)));
     }
 
     //crea un boton por cada bloque dentro del GridPane
@@ -211,7 +265,7 @@ public class ControladorJuego {
         return imagenes.get(simbolo);
     }
 
-    //coloca la imagen en el boton y si no existe va a muestrar el nombre como texto
+    //coloca la imagen en el boton y si no existe va a mostrar el nombre como texto
     private void mostrarSimbolo(Button boton, String simbolo) {
         Image imagen = obtenerImagen(simbolo);
         if (imagen == null) {
