@@ -9,17 +9,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
 import javafx.scene.layout.BackgroundPosition;
 import javafx.scene.layout.BackgroundRepeat;
 import javafx.scene.layout.BackgroundSize;
-
 import javafx.scene.layout.GridPane;
-
 import javafx.scene.layout.VBox;
-
 import javafx.util.Duration;
 import modelo.Bloque;
 import modelo.EstadoPartida;
